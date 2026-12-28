@@ -44,7 +44,53 @@ stars.forEach(s=>{s.x-=42*s.z*dt;if(s.x<0){s.x=W;s.y=Math.random()*H;}ctx.global
 for(let i=0;i<12;i++){let x=(i*163+elapsed*25)%(W+50),y=(i*89+35)%H;ctx.save();ctx.translate(x,y);ctx.rotate(-.18);ctx.fillStyle='#ffc4f055';ctx.beginPath();ctx.ellipse(0,0,7,2,0,0,7);ctx.fill();ctx.restore();}}
 function drawShip(){
  const x=ship.x,y=ship.y;
- ctx.save();ctx.translate(x,y);
+ <!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1715a8">
+<title>Starfall Breakout · MLBB Space Shooter</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1514a8;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none;user-select:none}#game{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:calc(env(safe-area-inset-top) + 8px) 14px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 2px 5px #100a68,0 0 12px #5e6cff}.hud-left{font-weight:800;font-size:clamp(12px,2.6vw,18px);line-height:1.5}.hud-right{text-align:right;font-family:Georgia,serif;font-weight:700}.points{font-size:clamp(16px,3.5vw,27px);white-space:nowrap}.points strong{font-size:1.35em;color:#fff2a1}.meta{font:700 clamp(11px,2.4vw,17px) system-ui;margin-top:5px}
+.pill{pointer-events:auto;border:1px solid #9deaff99;border-radius:20px;padding:7px 13px;background:linear-gradient(180deg,#1838c9dd,#13108dcc);color:white;font-weight:800;box-shadow:0 0 16px #55cfff55}
+#return{position:absolute;top:calc(env(safe-area-inset-top) + 5px);left:50%;transform:translateX(-50%);border:1px solid #83e9ff88;border-radius:0 0 22px 22px;padding:8px 23px 10px;background:linear-gradient(180deg,#1237b8ee,#15108bcc);font-weight:800;color:#e8faff}
+#controls{position:absolute;inset:0;pointer-events:none}.control{pointer-events:auto;position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));touch-action:none}
+#joy{left:14px;width:clamp(110px,21vw,166px);height:clamp(110px,21vw,166px);border-radius:50%;border:2px solid #73cfff88;background:radial-gradient(circle,#a7cfff30 0 30%,#1827b255 65%,#12137b99);box-shadow:inset 0 0 24px #6adfff44,0 0 24px #30aaff55}
+#joy:before{content:"";position:absolute;inset:17%;border:1px solid #a9dfff55;border-radius:50%}#stick{position:absolute;width:43%;height:43%;left:28.5%;top:28.5%;border-radius:50%;border:3px solid #fff2c9;background:radial-gradient(circle at 35% 28%,#ffeab4,#b88dff 45%,#3434bc 80%);box-shadow:0 0 22px #fff2a6,inset 0 0 12px #fff}
+#attack{right:15px;width:clamp(92px,18vw,142px);height:clamp(92px,18vw,142px);border-radius:50%;border:4px solid #ffe7a3;background:radial-gradient(circle at 36% 28%,#fff1a4,#ffb52d 32%,#f04d15 67%,#9c1c87);box-shadow:0 0 0 5px #f5d8ff55,0 0 32px #ff9b2caa,inset 0 0 16px #fff8;color:#fff8dc;font-weight:1000;font-size:clamp(13px,2.8vw,20px);text-shadow:0 2px 4px #8d2300}
+#skill{right:calc(clamp(92px,18vw,142px) + 26px);width:64px;height:64px;border-radius:50%;border:2px solid #b8faff;background:radial-gradient(circle,#a9ffff,#397aff 55%,#311a9c);box-shadow:0 0 22px #5afaffaa;color:white;font-weight:900;font-size:11px}
+#skill.ready{box-shadow:0 0 30px #fff,0 0 50px #4fffff;background:radial-gradient(circle,#fff,#6fffff 40%,#315dff)}
+#screen{position:absolute;inset:0;display:grid;place-items:center;background:#070d54a8;padding:18px;text-align:center}.panel{width:min(440px,100%);padding:23px 20px;border:1px solid #a8eaffaa;border-radius:24px;background:linear-gradient(145deg,#182db9f5,#22116df5);box-shadow:0 0 40px #5eeaff66,inset 0 0 28px #b8cfff22}.panel h1{margin:0 0 8px;color:#ffe5a0;text-shadow:0 0 18px #ff7ee8;font:900 clamp(24px,6vw,37px) Georgia,serif}.panel p{color:#e3e8ff;line-height:1.45}.action{display:block;width:100%;margin-top:11px;padding:13px;border:1px solid #ffe7a2;border-radius:16px;background:linear-gradient(90deg,#ff9c36,#ed3b9b,#6554ff);color:white;font-weight:900;font-size:15px}.secondary{background:linear-gradient(90deg,#2844bd,#382078)}.hidden{display:none!important}
+@media(orientation:portrait){#screen .panel{max-width:350px}#rotate{display:block!important}}
+#rotate{display:none;color:#fff2a5;font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud" class="hidden"><div class="hud-left">💎 <b id="lives">10/10</b><br><span id="wave">ВОЛНА 1</span><br>⚡ <b id="energy">0%</b></div><div class="hud-right"><div class="points">Очки: <strong id="score">0</strong></div><div class="meta">✦ <span id="crystals">0</span>　<span id="time">00:00</span></div></div></div>
+<button id="return" class="pill hidden">⌂　В ЛОББИ</button>
+<div id="controls" class="hidden"><div id="joy" class="control"><div id="stick"></div></div><button id="skill" class="control">BURST</button><button id="attack" class="control">✦<br>ATTACK</button></div>
+<div id="screen"><div class="panel"><h1>STARFALL BREAKOUT</h1><p>Космический рейд начинается. Уничтожай вражеские корабли, разбивай тёмные кристаллы и собирай энергию для мощной вспышки.</p><button id="start" class="action">НАЧАТЬ РЕЙД</button><p style="font-size:11px">Джойстик слева · атака справа · BURST очищает экран. Лучше играть горизонтально.</p><div id="rotate">Поверни телефон горизонтально для полного обзора.</div></div></div>
+<script>
+(()=>{'use strict';
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();const pilot={name:tg?.initDataUnsafe?.user?.first_name||'Пилот'};
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
+let W=0,H=0,dpr=1,last=0,elapsed=0,score=0,lives=10,wave=1,energy=0,crystals=0,spawn=0,shot=0,playing=false,ended=false,runId='';
+let ship={x:100,y:300,invuln:0},shots=[],foes=[],loot=[],sparks=[],stars=[],enemyShots=[],keys={},move={x:0,y:0},fireHeld=false,boss=null,shake=0;
+const rand=(a,b)=>a+Math.random()*(b-a);
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ship.x=Math.min(ship.x||W*.16,W*.3);ship.y=Math.min(ship.y||H*.5,H*.8);stars=Array.from({length:155},()=>({x:Math.random()*W,y:Math.random()*H,z:rand(.3,1.8),r:rand(.4,1.7),c:Math.random()<.2?'#ffb9ef':'#c7dcff'}));}
+addEventListener('resize',resize);resize();
+function reset(){elapsed=score=crystals=energy=0;lives=10;wave=1;spawn=shot=0;shots=[];foes=[];loot=[];sparks=[];enemyShots=[];boss=null;shake=0;ended=false;runId=crypto.randomUUID?.()||String(Date.now())+Math.random();ship={x:W*.16,y:H*.5,invuln:0};}
+function glow(c,b){ctx.shadowColor=c;ctx.shadowBlur=b;}
+function background(dt){let g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#11118c');g.addColorStop(.48,'#2522cf');g.addColorStop(1,'#081a8e');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);let n=ctx.createRadialGradient(W*.66,H*.42,10,W*.66,H*.42,Math.max(W,H)*.65);n.addColorStop(0,'#6b39e955');n.addColorStop(.55,'#263bdf22');n.addColorStop(1,'#13138b00');ctx.fillStyle=n;ctx.fillRect(0,0,W,H);
+stars.forEach(s=>{s.x-=42*s.z*dt;if(s.x<0){s.x=W;s.y=Math.random()*H;}ctx.globalAlpha=.35+s.z*.28;ctx.fillStyle=s.c;glow(s.c,7);ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();});ctx.globalAlpha=1;ctx.shadowBlur=0;
+for(let i=0;i<12;i++){let x=(i*163+elapsed*25)%(W+50),y=(i*89+35)%H;ctx.save();ctx.translate(x,y);ctx.scale(1.32,1.22);ctx.rotate(-.18);ctx.fillStyle='#ffc4f055';ctx.beginPath();ctx.ellipse(0,0,7,2,0,0,7);ctx.fill();ctx.restore();}}
+function drawShip(){
+ const x=ship.x,y=ship.y;
+ 
  if(ship.invuln>0&&Math.floor(elapsed*14)%2===0)ctx.globalAlpha=.35;
  // Floating enchanted hoverboard with layered crystal fins.
  ctx.save();ctx.translate(-2,17);ctx.rotate(-.035);
@@ -81,23 +127,28 @@ function drawShip(){
 function drawFoe(e){
  ctx.save();ctx.translate(e.x,e.y);const r=e.r;
  if(e.type==='dark'){
-  // Jagged obsidian asteroid with glowing violet fissures.
-  ctx.rotate(Math.sin(elapsed*1.5+e.y)*.08);glow('#d82cff',27);
-  let g=ctx.createLinearGradient(-r,-r,r,r);g.addColorStop(0,'#44406f');g.addColorStop(.45,'#17152f');g.addColorStop(1,'#080d2b');
-  ctx.fillStyle=g;ctx.strokeStyle='#8872bd';ctx.lineWidth=2.5;ctx.beginPath();
-  ctx.moveTo(-r*.9,-r*.3);ctx.lineTo(-r*.52,-r*1.15);ctx.lineTo(-r*.12,-r*.83);ctx.lineTo(r*.2,-r*1.22);ctx.lineTo(r*.48,-r*.55);ctx.lineTo(r*1.16,-r*.32);ctx.lineTo(r*.75,r*.1);ctx.lineTo(r*1.05,r*.62);ctx.lineTo(r*.28,r*.78);ctx.lineTo(-r*.18,r*1.2);ctx.lineTo(-r*.55,r*.62);ctx.lineTo(-r*1.1,r*.42);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.strokeStyle='#e72bff';ctx.lineWidth=Math.max(2,r*.13);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-r*.68,-r*.12);ctx.lineTo(-r*.22,r*.04);ctx.lineTo(r*.05,-r*.38);ctx.lineTo(r*.42,-r*.12);ctx.stroke();
-  ctx.strokeStyle='#8e4dff';ctx.lineWidth=Math.max(2,r*.09);ctx.beginPath();ctx.moveTo(-r*.2,r*.05);ctx.lineTo(-r*.35,r*.55);ctx.lineTo(r*.18,r*.34);ctx.lineTo(r*.62,r*.52);ctx.stroke();
-  ctx.fillStyle='#fa58ff';ctx.beginPath();ctx.moveTo(-r*.45,-r*.78);ctx.lineTo(-r*.22,-r*1.35);ctx.lineTo(-r*.08,-r*.72);ctx.fill();
+  // Large obsidian crystal asteroid with jagged violet shards and neon fissures.
+  ctx.rotate(Math.sin(elapsed*1.5+e.y)*.055);
+  glow('#d72cff',30);
+  const g=ctx.createLinearGradient(-r,-r,r,r);g.addColorStop(0,'#59608c');g.addColorStop(.28,'#292545');g.addColorStop(.7,'#111126');g.addColorStop(1,'#05091e');
+  ctx.fillStyle=g;ctx.strokeStyle='#a49bd2';ctx.lineWidth=2.5;ctx.beginPath();
+  ctx.moveTo(-r*1.12,-r*.28);ctx.lineTo(-r*.78,-r*.98);ctx.lineTo(-r*.38,-r*.82);ctx.lineTo(-r*.04,-r*1.38);ctx.lineTo(r*.24,-r*.78);ctx.lineTo(r*.73,-r*1.04);ctx.lineTo(r*1.18,-r*.34);ctx.lineTo(r*.78,-r*.02);ctx.lineTo(r*1.13,r*.48);ctx.lineTo(r*.48,r*.82);ctx.lineTo(r*.16,r*1.24);ctx.lineTo(-r*.3,r*.8);ctx.lineTo(-r*.82,r*.75);ctx.lineTo(-r*1.2,r*.25);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#17152d';ctx.beginPath();ctx.moveTo(-r*.8,-r*.25);ctx.lineTo(-r*.37,-r*.72);ctx.lineTo(-r*.04,-r*.46);ctx.lineTo(r*.38,-r*.68);ctx.lineTo(r*.88,-r*.18);ctx.lineTo(r*.35,r*.12);ctx.lineTo(r*.6,r*.57);ctx.lineTo(-r*.12,r*.46);ctx.lineTo(-r*.55,r*.58);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#f02dff';ctx.lineWidth=Math.max(2,r*.13);ctx.lineJoin='bevel';ctx.beginPath();ctx.moveTo(-r*.78,-r*.12);ctx.lineTo(-r*.28,r*.04);ctx.lineTo(r*.04,-r*.43);ctx.lineTo(r*.42,-r*.12);ctx.lineTo(r*.83,-r*.31);ctx.stroke();
+  ctx.strokeStyle='#a24dff';ctx.lineWidth=Math.max(2,r*.085);ctx.beginPath();ctx.moveTo(-r*.22,r*.08);ctx.lineTo(-r*.38,r*.56);ctx.lineTo(r*.13,r*.35);ctx.lineTo(r*.53,r*.62);ctx.stroke();
+  ctx.fillStyle='#f04dff';ctx.beginPath();ctx.moveTo(-r*.42,-r*.8);ctx.lineTo(-r*.2,-r*1.4);ctx.lineTo(-r*.03,-r*.68);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#5deaff';ctx.shadowColor='#35cfff';ctx.shadowBlur=15;ctx.beginPath();ctx.moveTo(r*.35,r*.08);ctx.lineTo(r*1.2,r*.05);ctx.lineTo(r*.62,r*.3);ctx.closePath();ctx.fill();
  }else{
-  // Orange magma meteor with dark armored plates and a hot core.
-  ctx.rotate(Math.sin(elapsed*2+e.x)*.035);glow('#ff812a',24);
-  let g=ctx.createLinearGradient(-r,0,r,0);g.addColorStop(0,'#ff9b27');g.addColorStop(.38,'#a92b18');g.addColorStop(1,'#24213c');
-  ctx.fillStyle=g;ctx.strokeStyle='#ffb64b';ctx.lineWidth=2.5;ctx.beginPath();
-  ctx.moveTo(-r*1.35,0);ctx.lineTo(-r*.82,-r*.72);ctx.lineTo(-r*.35,-r*.9);ctx.lineTo(r*.1,-r*.62);ctx.lineTo(r*.75,-r*.95);ctx.lineTo(r*1.22,-r*.35);ctx.lineTo(r*.95,0);ctx.lineTo(r*1.25,r*.42);ctx.lineTo(r*.5,r*.82);ctx.lineTo(-r*.12,r*.62);ctx.lineTo(-r*.72,r*.9);ctx.lineTo(-r*1.25,r*.38);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='#ffdf46';ctx.beginPath();ctx.moveTo(-r*.85,-r*.35);ctx.lineTo(-r*.22,-r*.55);ctx.lineTo(r*.35,-r*.22);ctx.lineTo(r*.72,0);ctx.lineTo(r*.12,r*.4);ctx.lineTo(-r*.55,r*.22);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#ff6b16';ctx.beginPath();ctx.moveTo(-r*.55,-r*.2);ctx.lineTo(r*.25,-r*.32);ctx.lineTo(r*.55,0);ctx.lineTo(r*.12,r*.24);ctx.lineTo(-r*.42,r*.15);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#ff5b22';ctx.lineWidth=Math.max(3,r*.2);ctx.beginPath();ctx.moveTo(r*.1,-r*.48);ctx.lineTo(r*.72,-r*.7);ctx.lineTo(r*1.05,-r*.35);ctx.stroke();
+  // Armoured magma meteor, with a bright molten core and long flame tail.
+  ctx.rotate(Math.sin(elapsed*2+e.x)*.035);
+  glow(e.type==='flame'?'#248cff':'#ff812a',26);
+  const g=ctx.createLinearGradient(-r,0,r,0);g.addColorStop(0,e.type==='flame'?'#168bff':'#ff9b27');g.addColorStop(.38,'#75263b');g.addColorStop(1,'#17182e');
+  ctx.fillStyle=g;ctx.strokeStyle='#a9cfff';ctx.lineWidth=2.2;ctx.beginPath();
+  ctx.moveTo(-r*1.5,0);ctx.lineTo(-r*.88,-r*.65);ctx.lineTo(-r*.55,-r*.92);ctx.lineTo(-r*.12,-r*.58);ctx.lineTo(r*.35,-r*.82);ctx.lineTo(r*.92,-r*.55);ctx.lineTo(r*1.3,-r*.12);ctx.lineTo(r*1.02,r*.28);ctx.lineTo(r*1.28,r*.58);ctx.lineTo(r*.62,r*.82);ctx.lineTo(r*.05,r*.62);ctx.lineTo(-r*.48,r*.9);ctx.lineTo(-r*1.2,r*.42);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=e.type==='flame'?'#19c9ff':'#ffb52b';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=20;ctx.beginPath();ctx.moveTo(-r*.82,-r*.3);ctx.lineTo(-r*.24,-r*.55);ctx.lineTo(r*.35,-r*.2);ctx.lineTo(r*.72,0);ctx.lineTo(r*.12,r*.4);ctx.lineTo(-r*.55,r*.2);ctx.closePath();ctx.fill();
+  ctx.fillStyle=e.type==='flame'?'#167aff':'#ff5b16';ctx.beginPath();ctx.moveTo(-r*.55,-r*.16);ctx.lineTo(r*.25,-r*.32);ctx.lineTo(r*.55,0);ctx.lineTo(r*.12,r*.24);ctx.lineTo(-r*.42,r*.15);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=e.type==='flame'?'#25bfff':'#ff5b22';ctx.lineWidth=Math.max(3,r*.2);ctx.beginPath();ctx.moveTo(r*.12,-r*.48);ctx.lineTo(r*.72,-r*.7);ctx.lineTo(r*1.1,-r*.35);ctx.stroke();
+  ctx.strokeStyle=e.type==='flame'?'#52dfff':'#ffd45a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-r*.7,r*.35);ctx.lineTo(-r*.12,r*.1);ctx.lineTo(r*.45,r*.32);ctx.stroke();
  }
  ctx.restore();ctx.shadowBlur=0;
 }
