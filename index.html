@@ -131,11 +131,17 @@ function showLobby(){playing=false;fireHeld=false;move.x=move.y=0;$('screen').cl
 function finish(){if(ended)return;ended=true;showLobby();}
 function sendScore(){const data={action:'space_shooter_score',score:Math.floor(score),time:Math.floor(elapsed),run_id:runId};if(tg?.sendData){tg.sendData(JSON.stringify(data));$('send').textContent='ОТПРАВЛЕНО';$('send').disabled=true;}else $('send').textContent='ОТКРОЙ ИГРУ В TELEGRAM';}
 function start(){reset();playing=true;$('screen').classList.add('hidden');$('hud').classList.remove('hidden');$('controls').classList.remove('hidden');$('return').classList.remove('hidden');}
-const startButton=$('start');
-function launchFromButton(e){if(e){e.preventDefault();e.stopPropagation();}if(!playing)start();}
-startButton.addEventListener('pointerup',launchFromButton);
-startButton.addEventListener('click',launchFromButton);
-startButton.addEventListener('touchend',launchFromButton,{passive:false});
+function launchFromButton(e){
+ const target=e.target&&e.target.closest?e.target.closest('#start'):null;
+ if(!target)return;
+ e.preventDefault();
+ if(playing)return;
+ try{start();}
+ catch(err){const p=$('screen').querySelector('.panel p');if(p)p.textContent='Не удалось запустить рейд: '+(err&&err.message?err.message:'ошибка запуска');console.error('Game start failed',err);}
+}
+document.addEventListener('pointerup',launchFromButton,true);
+document.addEventListener('click',launchFromButton,true);
+document.addEventListener('touchend',launchFromButton,{capture:true,passive:false});
 $('return').addEventListener('click',showLobby);$('skill').addEventListener('click',useSkill);
 $('attack').addEventListener('pointerdown',e=>{fireHeld=true;$('attack').setPointerCapture(e.pointerId);});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>$('attack').addEventListener(ev,()=>fireHeld=false));
 addEventListener('keydown',e=>{keys[e.key]=true;if(e.code==='Space'){e.preventDefault();useSkill();}});addEventListener('keyup',e=>keys[e.key]=false);
