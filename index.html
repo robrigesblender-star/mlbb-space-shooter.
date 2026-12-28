@@ -49,48 +49,21 @@ function drawShip(){
  ctx.save();ctx.translate(x,y);
  if(ship.invuln>0&&Math.floor(elapsed*14)%2===0)ctx.globalAlpha=.35;
  ctx.shadowColor='#ff9fe8';ctx.shadowBlur=18;
- // Original transparent heroine-on-hoverboard sprite from the approved reference set.
- ctx.drawImage(spriteSheet,0,12,120,64,-67,-36,134,72);
+ ctx.drawImage(spriteSheet,0,0,160,120,-82,-61,164,123);
  ctx.restore();ctx.globalAlpha=1;ctx.shadowBlur=0;
 }
 function drawFoe(e){
  if(!spriteSheet.complete||!spriteSheet.naturalWidth)return;
  ctx.save();ctx.translate(e.x,e.y);
- ctx.rotate(Math.sin(elapsed*1.4+e.y*.01)*.07);
- const r=e.r;let sx=235,sy=8,sw=130,sh=74,dw=r*3.15,dh=r*1.85;
- if(e.type==='dark'){sx=130;sy=0;sw=100;sh=90;dw=r*2.45;dh=r*2.45;}
- else if(e.type==='blue'){sx=355;sy=16;sw=130;sh=58;dw=r*3.25;dh=r*1.65;}
- else if(e.type==='flame'){sx=475;sy=9;sw=125;sh=70;dw=r*3.35;dh=r*1.9;}
+ ctx.rotate(Math.sin(elapsed*1.4+e.y*.01)*.045);
+ const r=e.r;
+ let sx=324,sy=0,sw=152,sh=120,dw=r*3.15,dh=r*2.1;
+ if(e.type==='dark'){sx=181;sy=0;sw=116;sh=120;dw=r*2.55;dh=r*2.55;}
+ else if(e.type==='blue'){sx=484;sy=0;sw=151;sh=120;dw=r*3.2;dh=r*2.05;}
+ else if(e.type==='flame'){sx=644;sy=0;sw=152;sh=120;dw=r*3.3;dh=r*2.05;}
  ctx.shadowColor=e.type==='dark'?'#d52dff':e.type==='blue'?'#27cfff':'#ff762b';
- ctx.shadowBlur=e.type==='dark'?23:17;
+ ctx.shadowBlur=e.type==='dark'?22:18;
  ctx.drawImage(spriteSheet,sx,sy,sw,sh,-dw/2,-dh/2,dw,dh);
- ctx.restore();ctx.shadowBlur=0;
-}function drawFoe(e){
- ctx.save();ctx.translate(e.x,e.y);const r=e.r;
- if(e.type==='dark'){
-  // Large obsidian crystal asteroid with jagged violet shards and neon fissures.
-  ctx.rotate(Math.sin(elapsed*1.5+e.y)*.055);
-  glow('#d72cff',30);
-  const g=ctx.createLinearGradient(-r,-r,r,r);g.addColorStop(0,'#59608c');g.addColorStop(.28,'#292545');g.addColorStop(.7,'#111126');g.addColorStop(1,'#05091e');
-  ctx.fillStyle=g;ctx.strokeStyle='#a49bd2';ctx.lineWidth=2.5;ctx.beginPath();
-  ctx.moveTo(-r*1.12,-r*.28);ctx.lineTo(-r*.78,-r*.98);ctx.lineTo(-r*.38,-r*.82);ctx.lineTo(-r*.04,-r*1.38);ctx.lineTo(r*.24,-r*.78);ctx.lineTo(r*.73,-r*1.04);ctx.lineTo(r*1.18,-r*.34);ctx.lineTo(r*.78,-r*.02);ctx.lineTo(r*1.13,r*.48);ctx.lineTo(r*.48,r*.82);ctx.lineTo(r*.16,r*1.24);ctx.lineTo(-r*.3,r*.8);ctx.lineTo(-r*.82,r*.75);ctx.lineTo(-r*1.2,r*.25);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='#17152d';ctx.beginPath();ctx.moveTo(-r*.8,-r*.25);ctx.lineTo(-r*.37,-r*.72);ctx.lineTo(-r*.04,-r*.46);ctx.lineTo(r*.38,-r*.68);ctx.lineTo(r*.88,-r*.18);ctx.lineTo(r*.35,r*.12);ctx.lineTo(r*.6,r*.57);ctx.lineTo(-r*.12,r*.46);ctx.lineTo(-r*.55,r*.58);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#f02dff';ctx.lineWidth=Math.max(2,r*.13);ctx.lineJoin='bevel';ctx.beginPath();ctx.moveTo(-r*.78,-r*.12);ctx.lineTo(-r*.28,r*.04);ctx.lineTo(r*.04,-r*.43);ctx.lineTo(r*.42,-r*.12);ctx.lineTo(r*.83,-r*.31);ctx.stroke();
-  ctx.strokeStyle='#a24dff';ctx.lineWidth=Math.max(2,r*.085);ctx.beginPath();ctx.moveTo(-r*.22,r*.08);ctx.lineTo(-r*.38,r*.56);ctx.lineTo(r*.13,r*.35);ctx.lineTo(r*.53,r*.62);ctx.stroke();
-  ctx.fillStyle='#f04dff';ctx.beginPath();ctx.moveTo(-r*.42,-r*.8);ctx.lineTo(-r*.2,-r*1.4);ctx.lineTo(-r*.03,-r*.68);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#5deaff';ctx.shadowColor='#35cfff';ctx.shadowBlur=15;ctx.beginPath();ctx.moveTo(r*.35,r*.08);ctx.lineTo(r*1.2,r*.05);ctx.lineTo(r*.62,r*.3);ctx.closePath();ctx.fill();
- }else{
-  // Armoured magma meteor, with a bright molten core and long flame tail.
-  ctx.rotate(Math.sin(elapsed*2+e.x)*.035);
-  glow(e.type==='flame'?'#248cff':'#ff812a',26);
-  const g=ctx.createLinearGradient(-r,0,r,0);g.addColorStop(0,e.type==='flame'?'#168bff':'#ff9b27');g.addColorStop(.38,'#75263b');g.addColorStop(1,'#17182e');
-  ctx.fillStyle=g;ctx.strokeStyle='#a9cfff';ctx.lineWidth=2.2;ctx.beginPath();
-  ctx.moveTo(-r*1.5,0);ctx.lineTo(-r*.88,-r*.65);ctx.lineTo(-r*.55,-r*.92);ctx.lineTo(-r*.12,-r*.58);ctx.lineTo(r*.35,-r*.82);ctx.lineTo(r*.92,-r*.55);ctx.lineTo(r*1.3,-r*.12);ctx.lineTo(r*1.02,r*.28);ctx.lineTo(r*1.28,r*.58);ctx.lineTo(r*.62,r*.82);ctx.lineTo(r*.05,r*.62);ctx.lineTo(-r*.48,r*.9);ctx.lineTo(-r*1.2,r*.42);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle=e.type==='flame'?'#19c9ff':'#ffb52b';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=20;ctx.beginPath();ctx.moveTo(-r*.82,-r*.3);ctx.lineTo(-r*.24,-r*.55);ctx.lineTo(r*.35,-r*.2);ctx.lineTo(r*.72,0);ctx.lineTo(r*.12,r*.4);ctx.lineTo(-r*.55,r*.2);ctx.closePath();ctx.fill();
-  ctx.fillStyle=e.type==='flame'?'#167aff':'#ff5b16';ctx.beginPath();ctx.moveTo(-r*.55,-r*.16);ctx.lineTo(r*.25,-r*.32);ctx.lineTo(r*.55,0);ctx.lineTo(r*.12,r*.24);ctx.lineTo(-r*.42,r*.15);ctx.closePath();ctx.fill();
-  ctx.strokeStyle=e.type==='flame'?'#25bfff':'#ff5b22';ctx.lineWidth=Math.max(3,r*.2);ctx.beginPath();ctx.moveTo(r*.12,-r*.48);ctx.lineTo(r*.72,-r*.7);ctx.lineTo(r*1.1,-r*.35);ctx.stroke();
-  ctx.strokeStyle=e.type==='flame'?'#52dfff':'#ffd45a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-r*.7,r*.35);ctx.lineTo(-r*.12,r*.1);ctx.lineTo(r*.45,r*.32);ctx.stroke();
- }
  ctx.restore();ctx.shadowBlur=0;
 }
 function spawnFoe(){let p=Math.random(),y=rand(48,H-48),type=p<.43?'ember':p<.77?'dark':p<.89?'blue':'flame';foes.push({type,x:W+75,y,r:type==='ember'?rand(19,27):rand(25,38),hp:type==='dark'?4:3,v:type==='dark'?rand(80,125):rand(105,165),value:type==='dark'?35:25,rot:0});}
