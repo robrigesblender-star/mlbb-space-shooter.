@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#09091d"><title>MLBB Space Shooter</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080817;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}canvas{display:block;width:100vw;height:100dvh;background:radial-gradient(ellipse at 65% 45%,#25134b 0,#100d2b 45%,#070817 100%)}#hud{position:absolute;inset:env(safe-area-inset-top) 12px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 0 12px #ff4bd8;font-size:13px}#hud button{pointer-events:auto;border:1px solid #9d70ff;background:#17132dcc;color:white;border-radius:20px;padding:7px 12px}#stats{text-align:right;line-height:1.55}.control{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));border:1px solid #b66dff88;background:#23164c66;box-shadow:0 0 22px #b34dff55;touch-action:none}.joystick{left:18px;width:116px;height:116px;border-radius:50%}.stick{position:absolute;width:46px;height:46px;left:34px;top:34px;border-radius:50%;background:#ed75ff99;border:2px solid #ffc3ff;box-shadow:0 0 20px #f65cff}.ult{right:24px;width:86px;height:86px;border-radius:50%;color:#fff;font-weight:800;font-size:12px}.ult.ready{background:#d52caacc;box-shadow:0 0 28px #ff44e5}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#080817d9;padding:24px;text-align:center}.panel{width:min(440px,100%);padding:25px 20px;border:1px solid #a65cff88;border-radius:22px;background:linear-gradient(145deg,#211543ee,#0c1028f2);box-shadow:0 0 35px #a23bff44}.panel h1{margin:0 0 8px;color:#ff8be9;text-shadow:0 0 18px #ff45d4}.panel p{color:#d6cbed;line-height:1.5}.action{display:block;width:100%;margin-top:12px;padding:13px;border:0;border-radius:14px;background:linear-gradient(90deg,#d42da7,#784cff);color:white;font-weight:800;font-size:15px}.secondary{background:#2a2450;border:1px solid #886bce}.hidden{display:none!important}
+</style></head><body>
+<canvas id="game"></canvas>
+<div id="hud" class="hidden"><button id="pause">Ⅱ Пауза</button><div id="stats">Очки: <b id="score">0</b><br>Щиты: <b id="hp">10/10</b><br>Время: <b id="time">00:00</b></div></div>
+<div id="joy" class="control joystick hidden"><div class="stick" id="stick"></div></div><button id="ult" class="control ult hidden">УЛЬТА<br><span id="charge">0%</span></button>
+<div id="screen" class="overlay"><div class="panel"><h1>STARFALL DEFENDER</h1><p id="intro">Космический рейд начинается. Уничтожай метеориты и тёмные кристаллы, заряжай ульту и продержись как можно дольше.</p><button class="action" id="start">НАЧАТЬ ИГРУ</button><p style="font-size:11px">Управление: джойстик или WASD / стрелки. Ульта: кнопка или Space.</p></div></div>
+<script>
+(()=>{'use strict';
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+const player={id:tg?.initDataUnsafe?.user?.id||null,name:tg?.initDataUnsafe?.user?.first_name||'Пилот'};
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const ASSETS={hero:'hero.png',meteor1:'meteor1.png',meteor2:'meteor2.png'};
+const images={};for(const [k,src] of Object.entries(ASSETS)){const im=new Image();im.src=src;im.onload=()=>images[k]=im;im.onerror=()=>{};}
+let W=0,H=0,dpr=1,last=0,elapsed=0,score=0,hp=10,charge=0,spawn=0,fire=0,shake=0,running=false,paused=false,over=false,runId='';
+let playerShip={x:90,y:300,r:18,speed:270},bullets=[],enemies=[],particles=[],stars=[],keys={};
+const $=id=>document.getElementById(id);
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);playerShip.x=Math.max(55,Math.min(playerShip.x,W*.35));playerShip.y=Math.min(H-70,Math.max(70,playerShip.y));stars=Array.from({length:100},()=>({x:Math.random()*W,y:Math.random()*H,z:.3+Math.random()*1.7,r:.4+Math.random()*1.3}));}
+addEventListener('resize',resize);resize();
+function reset(){elapsed=score=charge=spawn=fire=0;hp=10;bullets=[];enemies=[];particles=[];playerShip.x=Math.max(70,W*.16);playerShip.y=H*.52;over=false;paused=false;runId=(crypto.randomUUID?.()||String(Date.now())+Math.random());}
+function circle(x,y,r,color,glow=0){ctx.save();ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=glow;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();}
+function drawShip(){if(images.hero){ctx.drawImage(images.hero,playerShip.x-28,playerShip.y-22,56,44);return;}ctx.save();ctx.translate(playerShip.x,playerShip.y);ctx.shadowColor='#ff64e9';ctx.shadowBlur=22;ctx.fillStyle='#ff8be9';ctx.strokeStyle='#fff0ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(28,0);ctx.lineTo(-17,-16);ctx.lineTo(-10,0);ctx.lineTo(-17,16);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#68eaff';ctx.beginPath();ctx.ellipse(-10,0,7,5,0,0,7);ctx.fill();ctx.restore();}
+function spawnEnemy(){const roll=Math.random(),y=35+Math.random()*(H-100);let e;if(roll<.58)e={type:'meteor',x:W+35,y,r:15+Math.random()*11,hp:Math.random()<.5?1:2,max:2,v:100+Math.random()*65,score:10};else if(roll<.82)e={type:'comet',x:W+35,y,r:10,hp:1,max:1,v:230+Math.random()*100,score:15};else e={type:'crystal',x:W+45,y,r:25+Math.random()*8,hp:5,max:5,v:65+Math.random()*35,score:60};enemies.push(e);}
+function burst(x,y,color,n=14){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=35+Math.random()*190;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35+Math.random()*.65,max:1,color,r:1+Math.random()*3});}}
+function fireShot(){bullets.push({x:playerShip.x+22,y:playerShip.y,vx:620,life:1.4});}
+function activateUlt(){if(charge<100||!running||paused)return;charge=0;for(const e of enemies)burst(e.x,e.y,e.type==='crystal'?'#b86cff':'#ff9b62',18);score+=enemies.reduce((a,e)=>a+Math.floor(e.score*.5),0);enemies=[];bullets=[];}
+function update(dt){elapsed+=dt;spawn-=dt;fire-=dt;shake=Math.max(0,shake-dt*24);if(spawn<=0){spawnEnemy();spawn=Math.max(.22,1.1-elapsed*.008);}if(fire<=0){fireShot();fire=.19;}
+let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+joy.x,dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)+joy.y;const m=Math.hypot(dx,dy)||1;playerShip.x=Math.max(28,Math.min(W*.48,playerShip.x+dx/m*playerShip.speed*dt));playerShip.y=Math.max(35,Math.min(H-35,playerShip.y+dy/m*playerShip.speed*dt));
+stars.forEach(s=>{s.x-=70*s.z*dt;if(s.x<0){s.x=W;s.y=Math.random()*H;}});
+bullets.forEach(b=>{b.x+=b.vx*dt;b.life-=dt;});bullets=bullets.filter(b=>b.life>0&&b.x<W+20);
+for(const e of enemies){e.x-=e.v*dt;if(e.type==='comet')e.y+=Math.sin(elapsed*8+e.x*.02)*40*dt;
+for(const b of bullets){if(!b.hit&&Math.hypot(b.x-e.x,b.y-e.y)<e.r+5){b.hit=true;e.hp--;burst(b.x,b.y,'#ff6bdd',3);if(e.hp<=0){score+=e.score;charge=Math.min(100,charge+(e.type==='crystal'?35: e.type==='comet'?12:9));burst(e.x,e.y,e.type==='crystal'?'#b76cff':'#ff925c',e.type==='crystal'?30:15);}}}
+if(Math.hypot(playerShip.x-e.x,playerShip.y-e.y)<e.r+13){e.x=-100;hp--;shake=10;burst(playerShip.x,playerShip.y,'#ff4d9d',22);if(hp<=0)endGame();}
+}bullets=bullets.filter(b=>!b.hit);enemies=enemies.filter(e=>e.x>-80&&e.hp>0);
+particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.98;p.vy*=.98;p.life-=dt;});particles=particles.filter(p=>p.life>0);
+$('score').textContent=score;$('hp').textContent=hp+'/10';$('time').textContent=fmt(elapsed);$('charge').textContent=Math.floor(charge)+'%';$('ult').classList.toggle('ready',charge>=100);
+}
+function fmt(t){t=Math.floor(t);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
+function draw(){ctx.clearRect(0,0,W,H);const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#09091f');g.addColorStop(.55,'#191039');g.addColorStop(1,'#080b20');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+stars.forEach(s=>circle(s.x,s.y,s.r,'#c9c4ff',5));ctx.globalAlpha=.2;circle(W*.78,H*.28,Math.min(W,H)*.12,'#6c3aab',35);ctx.globalAlpha=1;
+bullets.forEach(b=>{ctx.strokeStyle='#ff73df';ctx.shadowColor='#ff45cf';ctx.shadowBlur=18;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(b.x-18,b.y);ctx.lineTo(b.x+7,b.y);ctx.stroke();});
+enemies.forEach(e=>{ctx.save();ctx.translate(e.x,e.y);ctx.shadowBlur=20;if(e.type==='crystal'){ctx.shadowColor='#b76cff';ctx.fillStyle='#4b1d75';ctx.strokeStyle='#dc9cff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-e.r);ctx.lineTo(e.r*.75,-e.r*.25);ctx.lineTo(e.r*.55,e.r*.8);ctx.lineTo(-e.r*.5,e.r);ctx.lineTo(-e.r*.85,-e.r*.25);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#f3c7ff';ctx.beginPath();ctx.moveTo(-5,-e.r*.5);ctx.lineTo(2,0);ctx.lineTo(-4,e.r*.55);ctx.moveTo(2,0);ctx.lineTo(e.r*.45,-e.r*.35);ctx.stroke();}
+else{ctx.shadowColor=e.type==='comet'?'#70eaff':'#ff784c';ctx.fillStyle=e.type==='comet'?'#6cecff':'#e75a36';ctx.strokeStyle='#ffd0a1';ctx.beginPath();ctx.arc(0,0,e.r,0,7);ctx.fill();ctx.stroke();if(e.type==='comet'){ctx.globalAlpha=.45;ctx.fillStyle='#68dfff';ctx.beginPath();ctx.moveTo(-e.r,0);ctx.lineTo(-e.r-45,-9);ctx.lineTo(-e.r-45,9);ctx.fill();}}ctx.restore();});
+drawShip();particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/p.max);circle(p.x,p.y,p.r,p.color,8);});ctx.globalAlpha=1;ctx.restore();}
+function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;if(running&&!paused&&!over)update(dt);draw();requestAnimationFrame(loop);}
+function endGame(){if(over)return;over=true;running=false;$('screen').classList.remove('hidden');$('hud').classList.add('hidden');$('joy').classList.add('hidden');$('ult').classList.add('hidden');$('screen').querySelector('.panel').innerHTML='<h1>GAME OVER</h1><p>'+player.name.replace(/[<>]/g,'')+'<br>Очки: <b>'+score+'</b><br>Время: <b>'+fmt(elapsed)+'</b></p><button class="action" id="again">ИГРАТЬ СНОВА</button><button class="action secondary" id="send">ЗАБРАТЬ НАГРАДУ / ОТПРАВИТЬ РЕКОРД</button><p style="font-size:11px">Награда начисляется ботом после проверки результата.</p>'; $('again').onclick=startGame;$('send').onclick=sendScore;}
+function sendScore(){const payload={action:'space_shooter_score',score:Math.floor(score),time:Math.floor(elapsed),run_id:runId};if(tg?.sendData){tg.sendData(JSON.stringify(payload));$('send').textContent='ОТПРАВЛЕНО';$('send').disabled=true;}else{$('send').textContent='ОТКРОЙ ИГРУ В TELEGRAM';}}
+function startGame(){reset();running=true;$('screen').classList.add('hidden');$('hud').classList.remove('hidden');$('joy').classList.remove('hidden');$('ult').classList.remove('hidden');}
+$('start').onclick=startGame;$('pause').onclick=()=>{if(!running)return;paused=!paused;$('pause').textContent=paused?'▶ Продолжить':'Ⅱ Пауза';if(paused){$('screen').classList.remove('hidden');$('screen').querySelector('.panel').innerHTML='<h1>ПАУЗА</h1><button class="action" id="resume">ПРОДОЛЖИТЬ</button><button class="action secondary" id="quit">ВЫЙТИ</button>';$('resume').onclick=()=>{$('screen').classList.add('hidden');paused=false;$('pause').textContent='Ⅱ Пауза';};$('quit').onclick=()=>{running=false;endGame();};}else $('screen').classList.add('hidden');};
+$('ult').onclick=activateUlt;addEventListener('keydown',e=>{keys[e.key]=true;if(e.code==='Space'){e.preventDefault();activateUlt();}});addEventListener('keyup',e=>keys[e.key]=false);
+const joy={x:0,y:0};const joyEl=$('joy'),stick=$('stick');let joyPointer=null;function moveJoy(e){const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=(e.clientX-cx)/42,y=(e.clientY-cy)/42,l=Math.hypot(x,y)||1;if(l>1){x/=l;y/=l;}joy.x=x;joy.y=y;stick.style.transform='translate('+x*34+'px,'+y*34+'px)';}
+joyEl.addEventListener('pointerdown',e=>{joyPointer=e.pointerId;joyEl.setPointerCapture(joyPointer);moveJoy(e);});joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)moveJoy(e);});function joyEnd(){joyPointer=null;joy.x=joy.y=0;stick.style.transform='translate(0,0)';}joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+requestAnimationFrame(loop);
+})();
+</script></body></html>
